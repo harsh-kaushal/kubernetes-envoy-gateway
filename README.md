@@ -71,16 +71,18 @@ Adding a microservice to the data plane requires no manifest duplication. Simply
 │   │   │   ├── policies/
 │   │   │   │   └── ratelimit.yaml    # EnvoyPatchPolicy Data Plane Patches
 │   │   │   └── routes/
-│   │   │       └── services.yml      # Dynamic Multi-Route Manifest Loop
+│   │   │       └── services.yml      # Dynamic Multi-Route Manifest Loop (Path-only)
 │   │   ├── Chart.yaml
 │   │   └── values.yaml
 │   ├── main.tf                       # Module Specific Resources (Helm Releases)
 │   ├── variables.tf
 │   └── tls.tf                        # Cryptographic Certificate Automation
+├── utils/                            # Utility and helper configurations
+│   └── mock-backend.yaml             # test services used for routing smoke-testing
 ├── .gitignore                        # Protection filters for tfstate & secret keys
 ├── env-values.yaml                   # Global application & environment inputs
 ├── main.tf                           # Root entrypoint (Providers & Native YAML Decoder)
-└── mock-backend.yaml                 # NGINX target stub used for routing smoke-testing
+└── README.md                         # Orchestrator documentation & deployment steps
 
 ```
 
@@ -134,7 +136,7 @@ kubectl port-forward svc/main-gateway-envoy 8443:443 -n routing
 Deploy the testing upstream application to act as the traffic receiver inside the cluster boundary:
 
 ```bash
-kubectl apply -f mock-backend.yaml
+kubectl apply -f utils/mock-backend.yaml
 
 ```
 
@@ -188,7 +190,7 @@ curl -ik -H "Host: https://www.example.com" 'https://localhost:8443/service1?par
 To destroy all cluster objects, routes, generated secret structures, namespaces, and charts safely without affecting default context frameworks, run:
 
 ```bash
-kubectl delete -f mock-backend.yaml
+kubectl delete -f utils/mock-backend.yaml
 terraform destroy
 
 ```
