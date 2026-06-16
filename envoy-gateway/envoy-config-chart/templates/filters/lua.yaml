@@ -1,0 +1,78 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: gateway-lua-filters
+  namespace: {{ .Values.namespace }}
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: main-gateway
+  lua:
+    - inline: |
+        function envoy_on_request(request_handle)
+          local headers = request_handle:headers()
+          local path = headers:get(":path") or ""
+          local method = headers:get(":method") or ""
+          local normalized_path = string.lower(path)
+
+          -- 1. Hardened Header Erasure
+          headers:remove("sec-ch-ua")
+
+          -- 2. Bulletproof Query Parameter Scanning (Using literal find)
+          -- This catches '_wad1' anywhere in the raw unparsed downstream path string
+          if string.find(normalized_path, "_wad1", 1, true) or string.find(normalized_path, "5f", 1, true) then
+            request_handle:respond({ [":status"] = "302", ["location"] = "/ROOT/error404.html" }, "")
+            return
+          end
+
+          -- 3. Referer checking (Using literal find loops for ultimate stability)
+          local referer = string.lower(headers:get("referer") or "")
+          local bad_referers = {"script", "seo", "referrer", "redirect", "hacker"}
+          for _, ref in ipairs(bad_referers) do
+            if string.find(referer, ref, 1, true) then
+              request_handle:respond({ [":status"] = "405" }, "")
+              return
+            end
+          end
+
+          -- 4. Sensitive endpoint structural blocks
+          local blocked_patterns = {
+            "/authproviders/",
+            "/json/build/",
+            "/documentation/"
+          }
+          for _, pattern in ipairs(blocked_patterns) do
+            if string.find(normalized_path, pattern, 1, true) then
+              request_handle:respond({ [":status"] = "302", ["location"] = "/ROOT/error404.html" }, "")
+              return
+            end
+          end
+        end
+
+        function envoy_on_response(response_handle)
+          local h = response_handle:headers()
+
+          -- 1. Cookie hardening with max-iteration guard
+          local raw = h:get("set-cookie")
+          if raw then
+            local cookies = {}
+            local iterations = 0
+            local max = 20
+            repeat
+              local lower_val = string.lower(raw)
+              local rewritten = raw
+              if not string.find(lower_val, "httponly") then rewritten = rewritten .. "; HttpOnly" end
+              if not string.find(lower_val, "samesite") then rewritten = rewritten .. "; SameSite=Strict" end
+              if not string.find(lower_val, "secure") then rewritten = rewritten .. "; Secure" end
+              table.insert(cookies, rewritten)
+              h:remove("set-cookie")
+              iterations = iterations + 1
+              raw = h:get("set-cookie")
+            until (raw == nil or iterations >= max)
+
+            for _, v in ipairs(cookies) do
+              h:add("set-cookie", v)
+            end
+          end
+        end

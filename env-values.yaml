@@ -1,0 +1,7 @@
+aws_account_id: 999999999999
+region: us-west-2
+alb_url: test-1234567-alb.com
+app_url: www.example.com
+
+namespace: routing
+targetNamespace: application

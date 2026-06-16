@@ -1,0 +1,23 @@
+# Environment-specific configuration
+namespace: routing
+targetNamespace: application
+
+# Global TLS Settings
+tls:
+  secretName: "main-gateway-tls"
+
+# Backend TLS Validation
+backendTLS:
+  enabled: true
+  caRefName: "backend-ca"
+
+# Rate Limiting Defaults
+rateLimiting:
+  enabled: true
+  tokensPerFill: 100
+  fillInterval: 1s
+
+retries:
+  perRetryTimeout: "30s"
+
+services: {}

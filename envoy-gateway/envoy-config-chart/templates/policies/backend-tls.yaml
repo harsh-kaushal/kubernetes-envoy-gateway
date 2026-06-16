@@ -1,0 +1,22 @@
+{{- range $name, $config := .Values.services }}
+{{- if $config.backendTLSEnabled }}
+---
+apiVersion: gateway.networking.k8s.io/v1alpha3
+kind: BackendTLSPolicy
+metadata:
+  name: {{ $name }}-backend-tls
+  namespace: {{ $.Release.Namespace }}
+spec:
+  targetRefs:
+    - group: ""
+      kind: Service
+      name: {{ $name }}
+      namespace: {{ $.Values.targetNamespace }}
+  validation:
+    hostname: {{ $name }}.{{ $.Values.targetNamespace }}.svc.cluster.local
+    caCertificateRefs:
+      - group: ""
+        kind: ConfigMap
+        name: {{ $.Values.backendTLS.caRefName }}
+{{- end }}
+{{- end }}

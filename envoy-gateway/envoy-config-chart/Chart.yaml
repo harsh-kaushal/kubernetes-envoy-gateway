@@ -1,0 +1,5 @@
+apiVersion: v2
+name: envoy-config
+description: A Helm chart to configure Envoy Gateway API resources, routes, and security policies.
+version: 0.1.0
+type: application

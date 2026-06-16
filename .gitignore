@@ -1,0 +1,57 @@
+# ==========================================
+# Secrets & Private Keys (CRITICAL)
+# ==========================================
+*.pem
+*.key
+*.pub
+*.crt
+*.pfx
+
+# ==========================================
+# Terraform State & Cache Directories
+# ==========================================
+# Local .terraform directories containing downloaded modules and providers
+**/.terraform/
+
+# Hide state files which may contain raw secrets from tls_self_signed_cert
+*.tfstate
+*.tfstate.*
+
+# Crash logs and CLI overrides
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Ignore CLI configuration files
+.terraformrc
+terraform.rc
+
+# ==========================================
+# Kubernetes & Helm Artifacts
+# ==========================================
+# Ignore local kubeconfig copies if generated inline
+.kube/
+kubeconfig
+
+# Ignore Helm chart lock files and packaged chart archives (.tgz)
+**/charts/
+**/Chart.lock
+*.tgz
+
+# ==========================================
+# 💻 System & IDE Cache
+# ==========================================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp

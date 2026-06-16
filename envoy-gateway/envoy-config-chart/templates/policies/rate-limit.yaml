@@ -1,0 +1,37 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyPatchPolicy
+metadata:
+  name: service-rate-limits
+  namespace: {{ .Release.Namespace }}
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: main-gateway-proxy
+  type: JSONPatch
+  jsonPatches:
+    - type: "type.googleapis.com/envoy.config.route.v3.RouteConfiguration"
+      name: {{ .Release.Namespace }}/main-gateway-proxy/https
+      operation:
+        op: add
+        value:
+          {{- range $name, $config := .Values.services }}
+          {{- if and $config.rateLimit $config.rateLimit.enabled }}
+          - path: "/virtual_hosts/0/routes/*[name='{{ $.Release.Namespace }}-{{ $name }}-route-rule-0-match-0']/typed_per_filter_config/envoy.filters.http.local_ratelimit"
+            value:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+              stat_prefix: rl_{{ $name }}
+              token_bucket:
+                max_tokens: {{ $config.rateLimit.maxTokens }}
+                tokens_per_fill: {{ $config.rateLimit.tokensPerFill }}
+                fill_interval: {{ $config.rateLimit.fillInterval }}
+              filter_enabled:
+                default_value:
+                  numerator: 100
+                  denominator: HUNDRED
+              filter_enforced:
+                default_value:
+                  numerator: 100
+                  denominator: HUNDRED
+          {{- end }}
+          {{- end }}
