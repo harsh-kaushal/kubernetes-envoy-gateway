@@ -149,7 +149,7 @@ Open a clean terminal session to fire verification requests through the edge tun
 Verify that legitimate requests successfully hit the backend application container while receiving global security headers at the client layer:
 
 ```bash
-curl -ik -H "Host: [www.example.com](https://www.example.com)" https://localhost:8443/service1
+curl -ik -H "Host: https://www.example.com" https://localhost:8443/service1
 
 ```
 
@@ -171,7 +171,7 @@ strict-transport-security: max-age=31536000; includeSubDomains
 Verify that the programmatic Lua interceptor blocks known vulnerability parameters prior to hit-routing the application cluster space:
 
 ```bash
-curl -ik -H "Host: [www.example.com](https://www.example.com)" 'https://localhost:8443/service1?param=test_wad1'
+curl -ik -H "Host: https://www.example.com" 'https://localhost:8443/service1?param=test_wad1'
 
 ```
 
